@@ -127,7 +127,8 @@ class TestV33AnglePolicy(unittest.TestCase):
                                                  "--speed", "1.5", "--out", out]), redirect_stdout(buf):
                 rc = qr_speed_map.main()
             self.assertEqual(rc, 0, buf.getvalue())
-            got = json.load(open(out, encoding="utf-8"))
+            with open(out, encoding="utf-8") as f:
+                got = json.load(f)
             by_tag = {str(o.get("IdN")): o for o in got if "IdN" in o}
             for tag in ("37", "38", "39", "53"):
                 self.assertAlmostEqual(float(by_tag[tag]["RefRad"]), float(data[[str(o.get("IdN")) for o in data].index(tag)]["RefRad"]), places=9)
@@ -215,7 +216,8 @@ class TestV33AnglePolicy(unittest.TestCase):
                     redirect_stdout(buf):
                 rc = qr_speed_map.main()
             self.assertEqual(rc, 0, buf.getvalue())
-            got = json.load(open(out, encoding="utf-8"))
+            with open(out, encoding="utf-8") as f:
+                got = json.load(f)
             route_speeds = {str(o.get("Speed")) for o in got
                             if "StartNodeID" in o and "Speed" in o}
             self.assertIn("2", route_speeds)

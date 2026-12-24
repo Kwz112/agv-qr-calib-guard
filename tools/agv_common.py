@@ -26,6 +26,14 @@ import time
 import urllib.error
 import urllib.request
 
+# Ensure CLI output containing Unicode symbols never crashes on Windows GBK consoles.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(errors="replace")
+        except Exception:
+            pass
+
 STATUS_URL = os.environ.get("AGV_STATUS_URL", "http://127.0.0.1/api/realtime/status")
 SCHED_BASE = os.environ.get("AGV_FLEET_BASE_URL", "http://127.0.0.1:5002")
 SCHED_URL = os.environ.get("AGV_SCHED_URL", SCHED_BASE + "/api/scheduled")
