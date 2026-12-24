@@ -1068,17 +1068,17 @@ class TestInstaller(unittest.TestCase):
             self.skipTest("需要 Bash")
         script = Path(TOOLS, "install.sh")
         body = script.read_text(encoding="utf-8").replace("EUID", "TEST_UID")
-        for path in ("/opt", "/etc", "/root", "/run", "/data"):
+        for path in ("/opt", "/etc", "/root", "/run", "/var"):
             body = body.replace(path, "$PWD" + path)
         body = body.replace("/usr/bin/python3", '"$TEST_PY"')
-        self.assertNotRegex(body, r"(?<!\$PWD)/(opt|etc|root|run|data)\b")
+        self.assertNotRegex(body, r"(?<!\$PWD)/(opt|etc|root|run|var)\b")
         mock_system = r"""
 TEST_UID=0
 if [[ $FAIL == root ]]; then TEST_UID=1; fi
 flock() { [[ $FAIL != busy && ( $FAIL != restart || $2 != 8 ) ]]; }
 sleep() { :; }
 stat() {
-    if [[ $FAIL == perms || ( $FAIL == samples && $3 == */qr_samples ) ]]; then echo 0:0:777
+    if [[ $FAIL == perms || ( $FAIL == samples && $3 == */samples ) ]]; then echo 0:0:777
     elif [[ -d $3 ]]; then echo 0:0:775
     elif [[ $3 == *.py ]]; then echo 0:0:755
     else echo 0:0:644; fi
@@ -1112,7 +1112,7 @@ systemctl() {
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             units, dst = root / "etc/systemd/system", root / "opt/agv-qr-guard/tools"
-            for d in (units, dst, root / "root", root / "run", root / "data/agv-qr-guard/samples"):
+            for d in (units, dst, root / "root", root / "run", root / "var/lib/agv-qr-guard/samples"):
                 d.mkdir(parents=True)
             old, collector, alert = ("agv-qr-%s.service" % name for name in ("legacy-xy", "collector", "alert"))
             profile = dst / "web_control_profile.json"
@@ -1129,7 +1129,7 @@ systemctl() {
             for reason in ("root", "busy", "restart", "perms", "samples", "bus"):
                 run(reason)
                 self.assertFalse((root / "operations").exists())
-            flag = root / "data/agv-qr-guard/samples/ENABLE_RD_AUTO_RECOVER"
+            flag = root / "var/lib/agv-qr-guard/samples/ENABLE_RD_AUTO_RECOVER"
             flag.write_text("enable\n", encoding="utf-8")
             run("alert")
             self.assertIn("start " + collector, (root / "operations").read_text())
