@@ -1,0 +1,17 @@
+[Unit]
+Description=AGV-QR-Guard QR unified sample collector v3.0 (angles + bx/by)
+Documentation=file:/opt/agv-qr-guard/tools/qr_collector.py
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/agv-qr-guard/tools/qr_collector.py
+Restart=always
+RestartSec=5
+Nice=10
+IOSchedulingClass=idle
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

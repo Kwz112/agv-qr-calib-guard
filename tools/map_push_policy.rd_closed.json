@@ -1,0 +1,156 @@
+{
+  "_comment": "AGV-QR-Guard v3.6 研发封闭空旷场策略（单车专用）。用于 30↔54 全线（含 1100mm 充电走廊与 800mm 主直线）高效率研发摸底；上线生产前必须通过 install.sh --replace-policy 切回严格生产策略！",
+  "protected_tags": [
+    1,
+    2,
+    9,
+    10,
+    11,
+    12,
+    19,
+    20,
+    21,
+    54
+  ],
+  "rd_closed_mode": {
+    "enabled": true,
+    "site_note": "研发空旷封闭测试场（单车，允许 AI 自动闭环调优；正式生产必须置 false）",
+    "auto_approve_ai_gate": true,
+    "allow_task_control": true,
+    "allow_segmented_speed": true,
+    "allow_reset_tags_to_baseline": true,
+    "max_single_push_tags": 8,
+    "max_consecutive_same_sign_tags": 2,
+    "min_consecutive_same_sign_deg": 1.0,
+    "max_window3_sum_deg": 2.5,
+    "camera_window_ratio": [0.2, 4.0],
+    "camera_step_ratio": 1.0,
+    "camera_strobe_window": 1000.0,
+    "camera_strobe_step": 400.0,
+    "quick_min_passes": 180,
+    "journal_warn_only": true,
+    "trip_gap_sec": 12.0,
+    "route_segments": [
+      {
+        "name": "charging_1100mm",
+        "tags": [30, 29, 28, 27, 26, 25, 24, 23, 22, 21],
+        "spacing_mm": 1100.0,
+        "exclude_lat_tags": [30, 21]
+      },
+      {
+        "name": "main_800mm",
+        "tags": [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54],
+        "spacing_mm": 800.0,
+        "exclude_lat_tags": [20, 54]
+      }
+    ]
+  },
+  "angle_policy": {
+    "_comment": "v3.4 研发封闭场：允许优化 13–18、22–30、37–53 共 32 个非拐角直行码（21 与 20/19/12/11/54 仍受保护），单码相对干净基线累计 ≤1.5°；新增连续 3 码同向叠角防甩尾硬红线。",
+    "max_single_push_tags": 8,
+    "max_cumulative_changed_tags": 32,
+    "max_angle_delta_deg": 1.5,
+    "allowed_tags": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53
+    ]
+  },
+  "speed_test": {
+    "_comment": "v3.4 研发封闭场：允许 0.5~3.0 m/s 分段速度图探索（3.5/4.0 需人工确认制动后再加入）；speed-gate 同时输出研发摸底结论与 Production-Acceptance 正式交付硬验收结论。",
+    "baseline_sha256": "98615caa4a825f588c35326a2a2e6c95c4585564ab0befd2c8911256d65f0a4d",
+    "route_tags": [
+      30,
+      29,
+      28,
+      27,
+      26,
+      25,
+      24,
+      23,
+      22,
+      21,
+      20,
+      19,
+      18,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54
+    ],
+    "stage_policy": {
+      "stage_order": [
+        "RD_CLOSED"
+      ],
+      "current_stage": "RD_CLOSED",
+      "stages": {
+        "RD_CLOSED": {
+          "label": "v3.6 研发封闭空旷场全线摸底 (0.5–3.0 m/s 分段探索)",
+          "allowed_speeds": [
+            0.5,
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0
+          ],
+          "max_speed_mps": 3.0,
+          "min_passes": 200,
+          "require_journal": false,
+          "require_journal_timestamps": false,
+          "recommended_soak_min": 0
+        }
+      }
+    }
+  }
+}

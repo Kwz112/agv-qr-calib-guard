@@ -1,0 +1,59 @@
+{
+  "_comment": "固定禁改名单（20–54 长直线目标）：主环线 11→12..19→20 的转弯点/出弯入弯邻码，以及长直线终点 54。订单路线变化时由现场人工维护本文件；动态拓扑只补几何拐角，不能替代这份路线名单。",
+  "protected_tags": [1, 2, 9, 10, 11, 12, 19, 20, 54],
+  "angle_policy": {
+    "_comment": "v3.3 角度迭代：20–54 长直线只允许逐步优化未受保护的直行码 13–18、37–53（共 23 码）；每次 --set-tag 仍最多 3 码，单码相对干净基线累计 ≤1.5°；--src 用当前最新图，--baseline 始终用 54 码干净基线。保护码、X/Y、边集、速度/非允许字段一律不可改；不允许通过换基线绕过累计上限。",
+    "max_single_push_tags": 3,
+    "max_cumulative_changed_tags": 23,
+    "max_angle_delta_deg": 1.5,
+    "allowed_tags": [13, 14, 15, 16, 17, 18, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+  },
+  "speed_test": {
+    "_comment": "v3.3 分级限速（20–54 长直线）：只改 route_tags 连续边的 Speed，不改角度和 X/Y。current_stage 是唯一权威档位，必须由人工逐级解锁；S2+ 还要求前序阶段每个允许档位都有最近一次 speed-gate 通过记录（speed_gate_history.jsonl，匹配 baseline_sha256 与 route_tags）。baseline_sha256 对应 54 码干净图 demo_track_54.jtd（实际文件 SHA=98615caa…）；当前调度激活图只有 46 码，部署前必须人工确认并上传 54 码干净基线，否则本策略不可用。4.0 只是候选最高档，解锁前必须完成研发解码修复、走廊/弯道制动、相机帧率、定位丢失安全停止与长时 soak。",
+    "baseline_sha256": "98615caa4a825f588c35326a2a2e6c95c4585564ab0befd2c8911256d65f0a4d",
+    "route_tags": [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54],
+    "stage_policy": {
+      "_comment": "阶段配置由人工维护；AI 无写入入口。S1 无前置；S2/S3/S4 必须前序各阶段的所有 allowed_speeds 均通过 speed-gate。换 baseline_sha256/route_tags 后旧记录自动失效，必须从 S1 重测。",
+      "stage_order": ["S1", "S2", "S3", "S4"],
+      "current_stage": "S1",
+      "stages": {
+        "S1": {
+          "label": "1.0/1.5 基线",
+          "max_speed_mps": 1.5,
+          "allowed_speeds": [1.0, 1.5],
+          "min_passes": 200,
+          "require_journal": false,
+          "require_journal_timestamps": false,
+          "recommended_soak_min": 30
+        },
+        "S2": {
+          "label": "2.0/2.5 读码修复后",
+          "max_speed_mps": 2.5,
+          "allowed_speeds": [2.0, 2.5],
+          "min_passes": 400,
+          "require_journal": true,
+          "require_journal_timestamps": true,
+          "recommended_soak_min": 30
+        },
+        "S3": {
+          "label": "3.0 弯道制动条件达标后",
+          "max_speed_mps": 3.0,
+          "allowed_speeds": [3.0],
+          "min_passes": 600,
+          "require_journal": true,
+          "require_journal_timestamps": true,
+          "recommended_soak_min": 60
+        },
+        "S4": {
+          "label": "3.5/4.0 场地/制动/解码达标后",
+          "max_speed_mps": 4.0,
+          "allowed_speeds": [3.5, 4.0],
+          "min_passes": 800,
+          "require_journal": true,
+          "require_journal_timestamps": true,
+          "recommended_soak_min": 60
+        }
+      }
+    }
+  }
+}

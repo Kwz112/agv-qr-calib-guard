@@ -1,0 +1,15 @@
+[Unit]
+Description=AGV-QR-Guard safety alert & qr_loc_hang watcher v3.0
+After=network.target agv-controller.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/agv-qr-guard/tools/qr_alert_watch.py
+Restart=always
+RestartSec=5
+Nice=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

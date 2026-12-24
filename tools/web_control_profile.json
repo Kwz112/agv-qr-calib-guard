@@ -1,0 +1,85 @@
+{
+  "_comment": "Strict production web-control profile: dynamic geofence auto-tracks active VDA5050 map bounds with hard exclude zones for narrow aisles and charging docks.",
+  "verified": true,
+  "watchdog_tested": true,
+  "base_url": "http://127.0.0.1",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "_calibration": {
+    "measured_at": "2026-01-01T00:00:00Z",
+    "linear_percent_per_mps": 104.3,
+    "angular_percent_per_rps": 170.3,
+    "explicit_release_sec": 0.24,
+    "watchdog_fallback_sec": 1.2
+  },
+  "mode_switch": {
+    "method": "POST",
+    "path": "/api/control/mode",
+    "mode6_body": {
+      "mode": 6
+    },
+    "mode7_body": {
+      "mode": 7
+    }
+  },
+  "clear_fault": {
+    "enabled": true,
+    "method": "POST",
+    "path": "/api/control/stop/release",
+    "body": {}
+  },
+  "velocity_cmd": {
+    "transport": "keys",
+    "method": "POST",
+    "path": "/api/control",
+    "keys": {
+      "forward": "8",
+      "back": "2",
+      "left": "4",
+      "right": "6",
+      "deadman": "0"
+    },
+    "deadman": true,
+    "heartbeat_key": "numlock",
+    "linear_threshold_mps": 0.004,
+    "angular_threshold_rps": 0.008,
+    "percent_per_mps": 104.3,
+    "percent_per_rps": 170.3,
+    "percent_min": 3,
+    "percent_max": 70,
+    "speed_percent": 10
+  },
+  "safety": {
+    "heartbeat_hz": 15.0,
+    "max_linear_mps": 0.04,
+    "max_angular_rps": 0.08,
+    "max_distance_mm": 1200.0,
+    "max_travel_mm": 1800.0,
+    "timeout_sec": 35.0,
+    "max_recoveries_per_hour": 3,
+    "brake_lead_sec": 0.2,
+    "arena_bounds_mm": {
+      "enabled": true,
+      "mode": "auto_from_vda_map",
+      "margin_mm": 1500.0,
+      "_note": "自动基于当前 vda5050_map 全部非禁区节点的外包框 +1500mm 计算，不再写死 x_min=-500"
+    },
+    "exclude_zones_mm": [
+      {
+        "name": "narrow_aisle_21_to_36",
+        "x_min": 7600.0,
+        "x_max": 20000.0,
+        "y_min": 1300.0,
+        "y_max": 6500.0
+      },
+      {
+        "name": "charging_dock",
+        "x_min": 15500.0,
+        "x_max": 20000.0,
+        "y_min": 2200.0,
+        "y_max": 6500.0
+      }
+    ]
+  }
+}

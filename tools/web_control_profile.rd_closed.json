@@ -1,0 +1,86 @@
+{
+  "_comment": "R&D closed-lab recovery profile: unlocks wide-pitch charging spur (tags 21-30) with endstop buffer, 15Hz deadman heartbeat, and turtle speed cap. DO NOT use in live production warehouses.",
+  "verified": true,
+  "watchdog_tested": true,
+  "rd_closed_site": true,
+  "base_url": "http://127.0.0.1",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "_calibration": {
+    "measured_at": "2026-01-01T00:00:00Z",
+    "linear_percent_per_mps": 104.3,
+    "angular_percent_per_rps": 170.3,
+    "explicit_release_sec": 0.24,
+    "watchdog_fallback_sec": 1.2
+  },
+  "mode_switch": {
+    "method": "POST",
+    "path": "/api/control/mode",
+    "mode6_body": {
+      "mode": 6
+    },
+    "mode7_body": {
+      "mode": 7
+    }
+  },
+  "clear_fault": {
+    "enabled": true,
+    "method": "POST",
+    "path": "/api/control/stop/release",
+    "body": {}
+  },
+  "velocity_cmd": {
+    "transport": "keys",
+    "method": "POST",
+    "path": "/api/control",
+    "keys": {
+      "forward": "8",
+      "back": "2",
+      "left": "4",
+      "right": "6",
+      "deadman": "0"
+    },
+    "deadman": true,
+    "heartbeat_key": "numlock",
+    "linear_threshold_mps": 0.004,
+    "angular_threshold_rps": 0.008,
+    "percent_per_mps": 104.3,
+    "percent_per_rps": 170.3,
+    "percent_min": 3,
+    "percent_max": 70,
+    "speed_percent": 10
+  },
+  "safety": {
+    "heartbeat_hz": 15.0,
+    "max_linear_mps": 0.08,
+    "max_angular_rps": 0.2,
+    "max_distance_mm": 1600.0,
+    "max_travel_mm": 3000.0,
+    "timeout_sec": 60.0,
+    "max_recoveries_per_hour": 10,
+    "brake_lead_sec": 0.2,
+    "clearable_quick_stop_words": [
+      4,
+      8
+    ],
+    "allow_open_loop_slanted_sweep": true,
+    "open_loop_max_travel_mm": 1600.0,
+    "arena_bounds_mm": {
+      "enabled": true,
+      "mode": "auto_from_vda_map",
+      "margin_mm": 1800.0,
+      "_note": "空旷封闭测试场动态围栏：自动跟随当前 vda5050_map 外包框 +1800mm"
+    },
+    "exclude_zones_mm": [
+      {
+        "name": "charging_dock_endstop",
+        "x_min": 17700.0,
+        "x_max": 20500.0,
+        "y_min": 1000.0,
+        "y_max": 2600.0,
+        "_note": "Physical endstop buffer 600mm east of Tag 30 (x=17100, y=1600)"
+      }
+    ]
+  }
+}
